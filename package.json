@@ -1,0 +1,75 @@
+{
+  "name": "unified-hwpeq",
+  "version": "0.1.0",
+  "description": "unified plugin to parse HWPEQ (아래아한글 수식) markup",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ast": {
+      "types": "./dist/ast/index.d.ts",
+      "import": "./dist/ast/index.js"
+    },
+    "./parser": {
+      "types": "./dist/parser/index.d.ts",
+      "import": "./dist/parser/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "lint": "eslint src",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "hwp",
+    "hwpeq",
+    "equation",
+    "parser",
+    "ast",
+    "unified",
+    "한글",
+    "아래아한글",
+    "수식"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/user/unified-hwpeq"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0"
+  },
+  "dependencies": {
+    "unified": "^11.0.0",
+    "unist-util-visit": "^5.0.0",
+    "unist-util-is": "^6.0.0"
+  },
+  "peerDependencies": {
+    "unified": ">=10.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
