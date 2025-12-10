@@ -170,7 +170,8 @@ export class Parser {
     let base = this.parseUnary();
     if (!base) return null;
 
-    // 오른쪽 첨자
+    // 오른쪽 첨자 - SUP/sub 명령어 확인을 위해 공백 먼저 건너뛰기
+    this.skipWhitespace();
     while (this.check('CARET', 'UNDERSCORE') || this.checkCommand('sup', 'SUP', 'sub', 'SUB')) {
       const token = this.advance();
       this.skipWhitespace();
@@ -185,6 +186,9 @@ export class Parser {
       } else {
         base = createSubscript(base, script);
       }
+
+      // 다음 첨자 확인을 위해 공백 건너뛰기
+      this.skipWhitespace();
     }
 
     return base;

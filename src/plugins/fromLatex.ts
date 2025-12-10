@@ -82,8 +82,7 @@ const LATEX_TO_HWPEQ: Record<string, string> = {
   '\\max': 'max', '\\min': 'min', '\\det': 'det',
   '\\gcd': 'gcd', '\\lcm': 'lcm', '\\mod': 'mod',
   
-  // 공백
-  '\\ ': '~', '\\,': '`', '\\;': '~', '\\quad': '~~', '\\qquad': '~~~~',
+  // 공백은 fromLatex 함수에서 trim 전에 먼저 처리됨
 };
 
 export interface FromLatexOptions {
@@ -95,8 +94,23 @@ export interface FromLatexOptions {
  * LaTeX 문자열을 HWPEQ로 변환합니다.
  */
 export function fromLatex(latex: string, options: FromLatexOptions = {}): string {
-  let result = latex.trim();
-  
+  let result = latex;
+
+  // 줄바꿈(\\)을 먼저 임시 마커로 변환하여 \\ 공백과 구분
+  result = result.replace(/\\\\/g, '\x00NEWLINE\x00');
+
+  // 공백 명령어 처리 (trim 전에 해야 함)
+  result = result.replace(/\\ /g, '~');
+  result = result.replace(/\\,/g, '`');
+  result = result.replace(/\\;/g, '~');
+  result = result.replace(/\\quad/g, '~~');
+  result = result.replace(/\\qquad/g, '~~~~');
+
+  // 줄바꿈 마커를 실제 HWPEQ 줄바꿈으로 변환
+  result = result.replace(/\x00NEWLINE\x00/g, '#');
+
+  result = result.trim();
+
   // 수식 환경 래퍼 제거
   result = result
     .replace(/^\$\$?(.*?)\$\$?$/s, '$1')
@@ -213,18 +227,17 @@ export function fromLatex(latex: string, options: FromLatexOptions = {}): string
   
   // 기호 치환
   for (const [latex, hwpeq] of Object.entries(LATEX_TO_HWPEQ)) {
-    // \\ 이스케이프 처리
-    const escaped = latex.replace(/\\/g, '\\\\');
+    // 정규식 특수문자 이스케이프 (백슬래시 및 기타 특수문자)
+    const escaped = latex.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
     result = result.replace(new RegExp(escaped + '(?![a-zA-Z])', 'g'), ` ${hwpeq} `);
   }
   
   // 중괄호 이스케이프 제거
   result = result.replace(/\\{/g, '{');
   result = result.replace(/\\}/g, '}');
-  
-  // 줄바꿈 변환
-  result = result.replace(/\\\\/g, '#');
-  
+
+  // 줄바꿈 변환은 함수 시작 부분에서 처리됨
+
   // 불필요한 공백 정리
   result = result.replace(/\s+/g, ' ').trim();
   

@@ -264,16 +264,16 @@ export class Lexer {
       return this.readQuotedString();
     }
 
+    // 화살표 조합 (-> <- <-> => <= <=> >= != << >> 등)을 먼저 처리
+    const arrowToken = this.readArrow();
+    if (arrowToken) {
+      return arrowToken;
+    }
+
     // 단일 문자 토큰
     const singleCharToken = this.readSingleChar();
     if (singleCharToken) {
       return singleCharToken;
-    }
-
-    // 화살표 조합 (-> <- <-> 등)
-    const arrowToken = this.readArrow();
-    if (arrowToken) {
-      return arrowToken;
     }
 
     // 숫자
