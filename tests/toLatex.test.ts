@@ -66,6 +66,12 @@ describe('toLatex', () => {
       expect(result).toBe('x');
     });
 
+    it('should convert differential like dx to "\\mathrm{d} x"', () => {
+      const ast = createRoot([createText('dx')]);
+      const result = toLatex(ast);
+      expect(result).toBe('\\mathrm{d} x');
+    });
+
     it('should convert number', () => {
       const ast = parse('123');
       const result = toLatex(ast);

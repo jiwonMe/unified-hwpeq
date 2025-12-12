@@ -47,11 +47,15 @@
     "아래아한글",
     "수식"
   ],
-  "author": "",
+  "author": "jiwonme",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/user/unified-hwpeq"
+    "url": "git+https://github.com/jiwonme/unified-hwpeq.git"
+  },
+  "homepage": "https://github.com/jiwonme/unified-hwpeq#readme",
+  "bugs": {
+    "url": "https://github.com/jiwonme/unified-hwpeq/issues"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

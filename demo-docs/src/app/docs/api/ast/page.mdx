@@ -1,0 +1,234 @@
+# AST Types
+
+unified-hwpeq의 AST는 [unist](https://github.com/syntax-tree/unist) 스펙을 따릅니다.
+
+## Node Types
+
+### Root
+
+AST의 루트 노드:
+
+```typescript
+interface Root {
+  type: 'root';
+  children: HwpEqContent[];
+}
+```
+
+### Text
+
+일반 텍스트:
+
+```typescript
+interface Text {
+  type: 'text';
+  value: string;
+  quoted: boolean;  // "..." 로 감싸진 경우 true
+}
+```
+
+### Number
+
+숫자:
+
+```typescript
+interface Number {
+  type: 'number';
+  value: string;
+}
+```
+
+### Symbol
+
+그리스 문자, 연산자 등의 기호:
+
+```typescript
+interface Symbol {
+  type: 'symbol';
+  name: string;
+  category: 'greek' | 'operator' | 'relation' | 'arrow' | 'set' | 'misc';
+}
+```
+
+### Group
+
+중괄호로 묶인 그룹:
+
+```typescript
+interface Group {
+  type: 'group';
+  children: HwpEqContent[];
+}
+```
+
+### Fraction
+
+분수 (`over`, `atop`):
+
+```typescript
+interface Fraction {
+  type: 'fraction';
+  numerator: HwpEqContent;
+  denominator: HwpEqContent;
+  noLine: boolean;  // atop인 경우 true
+  children: [HwpEqContent, HwpEqContent];
+}
+```
+
+### Sqrt
+
+제곱근:
+
+```typescript
+interface Sqrt {
+  type: 'sqrt';
+  content: HwpEqContent;
+  index?: HwpEqContent;  // n제곱근의 경우
+  children: HwpEqContent[];
+}
+```
+
+### Superscript / Subscript
+
+위첨자 / 아래첨자:
+
+```typescript
+interface Superscript {
+  type: 'superscript';
+  base: HwpEqContent;
+  superscript: HwpEqContent;
+  children: [HwpEqContent, HwpEqContent];
+}
+
+interface Subscript {
+  type: 'subscript';
+  base: HwpEqContent;
+  subscript: HwpEqContent;
+  children: [HwpEqContent, HwpEqContent];
+}
+```
+
+### Big Operators
+
+적분, 총합, 곱, 극한:
+
+```typescript
+interface Integral {
+  type: 'integral';
+  variant: 'int' | 'oint' | 'dint' | 'tint' | 'odint' | 'otint';
+  lower?: HwpEqContent;
+  upper?: HwpEqContent;
+  children: HwpEqContent[];
+}
+
+interface Sum {
+  type: 'sum';
+  lower?: HwpEqContent;
+  upper?: HwpEqContent;
+  children: HwpEqContent[];
+}
+
+interface Product {
+  type: 'product';
+  lower?: HwpEqContent;
+  upper?: HwpEqContent;
+  children: HwpEqContent[];
+}
+
+interface Limit {
+  type: 'limit';
+  lower?: HwpEqContent;
+  children: HwpEqContent[];
+}
+```
+
+### Matrix
+
+행렬:
+
+```typescript
+interface Matrix {
+  type: 'matrix';
+  variant: 'matrix' | 'pmatrix' | 'bmatrix' | 'dmatrix';
+  rows: HwpEqContent[][];
+  children: HwpEqContent[];
+}
+```
+
+### Accent
+
+글자 장식:
+
+```typescript
+interface Accent {
+  type: 'accent';
+  accentType: 'hat' | 'bar' | 'vec' | 'dot' | 'ddot' | 'tilde' | ...;
+  content: HwpEqContent;
+  children: [HwpEqContent];
+}
+```
+
+## Factory Functions
+
+노드 생성 헬퍼 함수:
+
+```typescript
+import {
+  createRoot,
+  createText,
+  createNumber,
+  createSymbol,
+  createGroup,
+  createFraction,
+  createSqrt,
+  createSuperscript,
+  createSubscript,
+  createSpace,
+  createNewline,
+  createAlignment,
+} from 'unified-hwpeq';
+
+const ast = createRoot([
+  createFraction(
+    createText('a'),
+    createText('b')
+  )
+]);
+```
+
+## Type Guards
+
+타입 체크 함수:
+
+```typescript
+import {
+  isParent,
+  isLiteral,
+  isRoot,
+  isText,
+  isGroup,
+  isFraction,
+  isMatrix,
+} from 'unified-hwpeq';
+
+if (isFraction(node)) {
+  console.log(node.numerator);
+}
+```
+
+## AST Utilities
+
+```typescript
+import { visit, find, findAll, map, filter } from 'unified-hwpeq';
+
+// AST 순회
+visit(ast, (node) => {
+  console.log(node.type);
+});
+
+// 노드 찾기
+const fraction = find(ast, (n) => n.type === 'fraction');
+
+// 모든 노드 찾기
+const texts = findAll(ast, (n) => n.type === 'text');
+```

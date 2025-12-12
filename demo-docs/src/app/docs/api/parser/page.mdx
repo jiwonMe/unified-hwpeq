@@ -1,0 +1,106 @@
+# Parser API
+
+HWPEQ 문자열을 AST로 파싱합니다.
+
+## parse()
+
+```typescript
+import { parse } from 'unified-hwpeq';
+
+const ast = parse('a over b');
+```
+
+### Parameters
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>input</code></td>
+      <td><code>string</code></td>
+      <td>HWPEQ 수식 문자열</td>
+    </tr>
+    <tr>
+      <td><code>options</code></td>
+      <td><code>ParseOptions</code></td>
+      <td>(선택) 파싱 옵션</td>
+    </tr>
+  </tbody>
+</table>
+
+### ParseOptions
+
+```typescript
+interface ParseOptions {
+  /** 엄격 모드 - 문법 오류 시 예외 발생 (default: true) */
+  strict?: boolean;
+}
+```
+
+### Returns
+
+`Root` - AST 루트 노드
+
+### Example
+
+```typescript
+import { parse } from 'unified-hwpeq';
+
+const ast = parse('sqrt{x^2 + y^2}');
+console.log(ast);
+// {
+//   type: 'root',
+//   children: [{
+//     type: 'sqrt',
+//     content: { type: 'group', children: [...] },
+//     ...
+//   }]
+// }
+```
+
+## Parser Class
+
+저수준 파서 접근:
+
+```typescript
+import { Parser } from 'unified-hwpeq';
+
+const parser = new Parser('a over b', { strict: true });
+const ast = parser.parse();
+```
+
+## ParseError
+
+파싱 오류 시 발생하는 예외:
+
+```typescript
+import { parse, ParseError } from 'unified-hwpeq';
+
+try {
+  parse('{unclosed');
+} catch (error) {
+  if (error instanceof ParseError) {
+    console.log(error.message); // 오류 메시지
+    console.log(error.line);    // 줄 번호
+    console.log(error.column);  // 열 번호
+  }
+}
+```
+
+## Unified Plugin
+
+unified.js 플러그인으로 사용:
+
+```typescript
+import { unified } from 'unified';
+import { hwpeqParse } from 'unified-hwpeq';
+
+const processor = unified().use(hwpeqParse);
+const ast = processor.parse('a over b');
+```

@@ -1,0 +1,141 @@
+# ToLatex API
+
+AST를 LaTeX 문자열로 변환합니다.
+
+## toLatex()
+
+```typescript
+import { parse, toLatex } from 'unified-hwpeq';
+
+const ast = parse('a over b');
+const latex = toLatex(ast);
+console.log(latex); // "\\frac{a}{b}"
+```
+
+### Parameters
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ast</code></td>
+      <td><code>Root</code></td>
+      <td>AST 루트 노드</td>
+    </tr>
+    <tr>
+      <td><code>options</code></td>
+      <td><code>ToLatexOptions</code></td>
+      <td>(선택) 변환 옵션</td>
+    </tr>
+  </tbody>
+</table>
+
+### ToLatexOptions
+
+```typescript
+interface ToLatexOptions {
+  /** 수식을 $...$ 또는 $$...$$ 로 감쌀지 여부 */
+  wrap?: boolean;
+
+  /** display 모드 사용 여부 ($$...$$ vs $...$) */
+  displayMode?: boolean;
+}
+```
+
+### Returns
+
+`string` - LaTeX 수식 문자열
+
+### Examples
+
+```typescript
+import { parse, toLatex } from 'unified-hwpeq';
+
+// 기본 사용
+const ast = parse('sqrt{x^2 + y^2}');
+console.log(toLatex(ast));
+// → "\\sqrt{x^{2} + y^{2}}"
+
+// 래핑 옵션
+console.log(toLatex(ast, { wrap: true }));
+// → "$\\sqrt{x^{2} + y^{2}}$"
+
+// Display 모드
+console.log(toLatex(ast, { wrap: true, displayMode: true }));
+// → "$$\\sqrt{x^{2} + y^{2}}$$"
+```
+
+## Unified Plugin
+
+```typescript
+import { unified } from 'unified';
+import { hwpeqParse, hwpeqToLatex } from 'unified-hwpeq';
+
+const processor = unified()
+  .use(hwpeqParse)
+  .use(hwpeqToLatex);
+
+const result = processor.processSync('int from{0} to{inf} e^{-x} dx');
+console.log(String(result));
+// → "\\int_{0}^{\\infty} e^{-x} dx"
+```
+
+## 변환 예제
+
+<table>
+  <thead>
+    <tr>
+      <th>HWPEQ</th>
+      <th>LaTeX</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>a over b</code></td>
+      <td><code>\frac&#123;a&#125;&#123;b&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>sqrt&#123;x&#125;</code></td>
+      <td><code>\sqrt&#123;x&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>^n sqrt&#123;x&#125;</code></td>
+      <td><code>\sqrt[n]&#123;x&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>sum from&#123;i=1&#125; to&#123;n&#125;</code></td>
+      <td><code>\sum_&#123;i=1&#125;^&#123;n&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>int from&#123;a&#125; to&#123;b&#125;</code></td>
+      <td><code>\int_&#123;a&#125;^&#123;b&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>lim from&#123;x -&gt; 0&#125;</code></td>
+      <td><code>\lim_&#123;x \to 0&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>alpha + beta</code></td>
+      <td><code>\alpha + \beta</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## 지원되는 노드 타입
+
+- `text`, `number`, `symbol` - 리터럴
+- `group` - 중괄호 그룹
+- `fraction` - 분수 (`over`, `atop`)
+- `sqrt` - 제곱근
+- `superscript`, `subscript` - 첨자
+- `integral`, `sum`, `product`, `limit` - 큰 연산자
+- `matrix`, `cases`, `pile`, `eqalign` - 행렬/정렬
+- `accent` - 글자 장식
+- `delimiter` - 큰 괄호
+- `font`, `scale`, `color` - 서식

@@ -1,0 +1,219 @@
+# FromLatex API
+
+LaTeX 문자열을 HWPEQ로 변환합니다.
+
+## fromLatex()
+
+```typescript
+import { fromLatex } from 'unified-hwpeq';
+
+const hwpeq = fromLatex('\\frac{a}{b}');
+console.log(hwpeq); // "{a} over {b}"
+```
+
+### Parameters
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>latex</code></td>
+      <td><code>string</code></td>
+      <td>LaTeX 수식 문자열</td>
+    </tr>
+    <tr>
+      <td><code>options</code></td>
+      <td><code>FromLatexOptions</code></td>
+      <td>(선택) 변환 옵션</td>
+    </tr>
+  </tbody>
+</table>
+
+### FromLatexOptions
+
+```typescript
+interface FromLatexOptions {
+  /** 디버그 모드 */
+  debug?: boolean;
+}
+```
+
+### Returns
+
+`string` - HWPEQ 수식 문자열
+
+### Examples
+
+```typescript
+import { fromLatex } from 'unified-hwpeq';
+
+// 분수
+fromLatex('\\frac{a}{b}');
+// → "{a} over {b}"
+
+// 제곱근
+fromLatex('\\sqrt{x}');
+// → "sqrt{x}"
+
+fromLatex('\\sqrt[n]{x}');
+// → "^{n} sqrt{x}"
+
+// 적분
+fromLatex('\\int_0^\\infty e^{-x} dx');
+// → "int from{0} to{inf} e^{-x} dx"
+
+// 행렬
+fromLatex('\\begin{pmatrix}a & b \\\\ c & d\\end{pmatrix}');
+// → "pmatrix{a & b # c & d}"
+
+// 그리스 문자
+fromLatex('\\alpha + \\beta = \\gamma');
+// → "alpha + beta = gamma"
+```
+
+## 수식 환경 제거
+
+LaTeX 수식 환경 래퍼를 자동으로 제거합니다:
+
+```typescript
+import { fromLatex } from 'unified-hwpeq';
+
+fromLatex('$\\frac{a}{b}$');
+// → "{a} over {b}"
+
+fromLatex('$$\\frac{a}{b}$$');
+// → "{a} over {b}"
+
+fromLatex('\\[\\frac{a}{b}\\]');
+// → "{a} over {b}"
+```
+
+## 지원되는 변환
+
+### 구조
+
+<table>
+  <thead>
+    <tr>
+      <th>LaTeX</th>
+      <th>HWPEQ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>\frac&#123;a&#125;&#123;b&#125;</code></td>
+      <td><code>&#123;a&#125; over &#123;b&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\sqrt&#123;x&#125;</code></td>
+      <td><code>sqrt&#123;x&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\sqrt[n]&#123;x&#125;</code></td>
+      <td><code>^&#123;n&#125; sqrt&#123;x&#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### 연산자
+
+<table>
+  <thead>
+    <tr>
+      <th>LaTeX</th>
+      <th>HWPEQ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>\sum_&#123;i=1&#125;^&#123;n&#125;</code></td>
+      <td><code>sum from&#123;i=1&#125; to&#123;n&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\prod_&#123;i=1&#125;^&#123;n&#125;</code></td>
+      <td><code>prod from&#123;i=1&#125; to&#123;n&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\int_&#123;a&#125;^&#123;b&#125;</code></td>
+      <td><code>int from&#123;a&#125; to&#123;b&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\lim_&#123;x \to 0&#125;</code></td>
+      <td><code>lim from&#123;x -&gt; 0&#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### 그리스 문자
+
+`\alpha`, `\beta`, `\gamma` 등 → `alpha`, `beta`, `gamma` 등
+
+### 장식
+
+<table>
+  <thead>
+    <tr>
+      <th>LaTeX</th>
+      <th>HWPEQ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>\hat&#123;x&#125;</code></td>
+      <td><code>hat&#123;x&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\bar&#123;x&#125;</code></td>
+      <td><code>bar&#123;x&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\vec&#123;v&#125;</code></td>
+      <td><code>vec&#123;v&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\dot&#123;x&#125;</code></td>
+      <td><code>dot&#123;x&#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### 행렬
+
+<table>
+  <thead>
+    <tr>
+      <th>LaTeX</th>
+      <th>HWPEQ</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>\begin&#123;matrix&#125;...\end&#123;matrix&#125;</code></td>
+      <td><code>matrix&#123;...&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\begin&#123;pmatrix&#125;...\end&#123;pmatrix&#125;</code></td>
+      <td><code>pmatrix&#123;...&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\begin&#123;bmatrix&#125;...\end&#123;bmatrix&#125;</code></td>
+      <td><code>bmatrix&#123;...&#125;</code></td>
+    </tr>
+    <tr>
+      <td><code>\begin&#123;cases&#125;...\end&#123;cases&#125;</code></td>
+      <td><code>cases&#123;...&#125;</code></td>
+    </tr>
+  </tbody>
+</table>
+
+## 제한 사항
+
+- 모든 LaTeX 명령어가 지원되는 것은 아닙니다
+- 복잡한 중첩 구조는 완벽하게 변환되지 않을 수 있습니다
+- 사용자 정의 매크로는 지원되지 않습니다

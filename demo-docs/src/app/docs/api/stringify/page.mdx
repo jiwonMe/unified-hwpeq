@@ -1,0 +1,94 @@
+# Stringify API
+
+AST를 HWPEQ 문자열로 변환합니다.
+
+## stringify()
+
+```typescript
+import { parse, stringify } from 'unified-hwpeq';
+
+const ast = parse('a over b');
+const hwpeq = stringify(ast);
+console.log(hwpeq); // "a over b"
+```
+
+### Parameters
+
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ast</code></td>
+      <td><code>Root</code></td>
+      <td>AST 루트 노드</td>
+    </tr>
+    <tr>
+      <td><code>options</code></td>
+      <td><code>StringifyOptions</code></td>
+      <td>(선택) 변환 옵션</td>
+    </tr>
+  </tbody>
+</table>
+
+### StringifyOptions
+
+```typescript
+interface StringifyOptions {
+  /** 들여쓰기 사용 여부 (default: false) */
+  indent?: boolean;
+}
+```
+
+### Returns
+
+`string` - HWPEQ 수식 문자열
+
+### Example
+
+```typescript
+import { createRoot, createFraction, createText, stringify } from 'unified-hwpeq';
+
+const ast = createRoot([
+  createFraction(
+    createText('a'),
+    createText('b')
+  )
+]);
+
+const hwpeq = stringify(ast);
+console.log(hwpeq); // "a over b"
+```
+
+## Unified Plugin
+
+```typescript
+import { unified } from 'unified';
+import { hwpeqParse, hwpeqStringify } from 'unified-hwpeq';
+
+const processor = unified()
+  .use(hwpeqParse)
+  .use(hwpeqStringify);
+
+const result = processor.processSync('a over b');
+console.log(String(result)); // "a over b"
+```
+
+## Round-trip
+
+파싱 후 다시 문자열로 변환하면 원본과 동일한 결과를 얻습니다 (공백 정규화 제외):
+
+```typescript
+import { parse, stringify } from 'unified-hwpeq';
+
+const original = 'sqrt{x^2 + y^2}';
+const ast = parse(original);
+const result = stringify(ast);
+
+console.log(result); // "sqrt{x^2 + y^2}"
+```

@@ -232,6 +232,12 @@ class LatexContext {
 
   private convertText(node: Text): string {
     const value = node.value;
+    // 미분(differential) 표기: dx, dt, du ... 는 \mathrm{d} x 형태로 분리
+    // - 기존 로직(2글자 이상 → \mathrm{..}) 때문에 dx가 \mathrm{dx}로 붙어 나오는 문제를 방지
+    // - 아주 보수적으로 "d" + (영문자 1글자) 패턴만 처리
+    if (!node.data?.roman && /^d[A-Za-z]$/.test(value)) {
+      return `\\mathrm{d} ${value.slice(1)}`;
+    }
     // 여러 글자면 \text{} 또는 \mathrm{} 사용
     if (value.length > 1 || node.data?.roman) {
       return `\\mathrm{${value}}`;

@@ -1,0 +1,50 @@
+# Installation
+
+## npm
+
+```bash
+npm install unified-hwpeq
+```
+
+## yarn
+
+```bash
+yarn add unified-hwpeq
+```
+
+## pnpm
+
+```bash
+pnpm add unified-hwpeq
+```
+
+## Requirements
+
+- Node.js 18.0.0 or higher
+- ESM (ECMAScript Modules) environment
+
+## Peer Dependencies
+
+이 패키지는 unified.js 생태계와 함께 사용하도록 설계되었습니다:
+
+```bash
+npm install unified
+```
+
+## TypeScript Support
+
+unified-hwpeq는 TypeScript로 작성되었으며, 타입 정의가 패키지에 포함되어 있습니다.
+별도의 `@types` 패키지 설치가 필요하지 않습니다.
+
+## Browser Support
+
+이 패키지는 최신 브라우저에서 작동합니다. 번들러(webpack, vite, esbuild 등)와 함께 사용하세요.
+
+```javascript
+// ESM
+import { parse, toLatex, stringify } from 'unified-hwpeq';
+
+// unified plugin
+import { unified } from 'unified';
+import { hwpeqParse, hwpeqStringify, hwpeqToLatex } from 'unified-hwpeq';
+```

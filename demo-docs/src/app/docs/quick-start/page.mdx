@@ -1,0 +1,99 @@
+# Quick Start
+
+## Basic Usage
+
+unified-hwpeq를 사용하는 가장 간단한 방법입니다:
+
+```typescript
+import { parse, toLatex, stringify } from 'unified-hwpeq';
+
+// HWPEQ 문자열을 AST로 파싱
+const ast = parse('a over b');
+
+// AST를 LaTeX로 변환
+const latex = toLatex(ast);
+console.log(latex); // → "\\frac{a}{b}"
+
+// AST를 다시 HWPEQ로 변환
+const hwpeq = stringify(ast);
+console.log(hwpeq); // → "a over b"
+```
+
+## Using with Unified
+
+unified.js 파이프라인과 함께 사용:
+
+```typescript
+import { unified } from 'unified';
+import { hwpeqParse, hwpeqStringify, hwpeqToLatex } from 'unified-hwpeq';
+
+// HWPEQ → AST → HWPEQ
+const processor1 = unified()
+  .use(hwpeqParse)
+  .use(hwpeqStringify);
+
+const result1 = processor1.processSync('sqrt{x^2 + y^2}');
+console.log(String(result1));
+
+// HWPEQ → AST → LaTeX
+const processor2 = unified()
+  .use(hwpeqParse)
+  .use(hwpeqToLatex);
+
+const result2 = processor2.processSync('int from{0} to{inf} f(x) dx');
+console.log(String(result2));
+```
+
+## LaTeX to HWPEQ
+
+LaTeX를 HWPEQ로 변환:
+
+```typescript
+import { fromLatex } from 'unified-hwpeq';
+
+const hwpeq = fromLatex('\\frac{a}{b} + \\sqrt{c}');
+console.log(hwpeq); // → "{a} over {b} + sqrt{c}"
+```
+
+## Working with AST
+
+AST를 직접 조작:
+
+```typescript
+import { parse, toLatex, visit, createFraction, createText } from 'unified-hwpeq';
+
+// AST 파싱
+const ast = parse('a over b');
+
+// AST 순회
+visit(ast, (node) => {
+  console.log(node.type);
+});
+
+// AST 직접 생성
+const fraction = createFraction(
+  createText('x'),
+  createText('y')
+);
+
+const latex = toLatex({ type: 'root', children: [fraction] });
+console.log(latex); // → "\\frac{x}{y}"
+```
+
+## Error Handling
+
+파싱 에러 처리:
+
+```typescript
+import { parse, ParseError } from 'unified-hwpeq';
+
+try {
+  const ast = parse('{unclosed');
+} catch (error) {
+  if (error instanceof ParseError) {
+    console.log('Parse error:', error.message);
+    console.log('Line:', error.line);
+    console.log('Column:', error.column);
+  }
+}
+```
